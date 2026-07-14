@@ -1,0 +1,129 @@
+{
+  "message": "Here are the opportunities related to the account. Let me know if you need further details!",
+  "data": [
+    {
+      "type": "copilotActionOutput/QueryRecords_SAMPLE0000000000",
+      "value": {
+        "result": [
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000001AA",
+            "data": {
+              "Id": "006SAMPLE00000001AA",
+              "Name": "Acme Corp - Add-On Business - 27k",
+              "StageName": "Closed Won",
+              "CloseDate": "2025-09-10"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000002AA",
+            "data": {
+              "Id": "006SAMPLE00000002AA",
+              "Name": "Acme Corp - Add-On Business - 25k",
+              "StageName": "Closed Won",
+              "CloseDate": "2025-09-09"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000003AA",
+            "data": {
+              "Id": "006SAMPLE00000003AA",
+              "Name": "Acme Corp - Add-On Business - 20k",
+              "StageName": "Closed Won",
+              "CloseDate": "2025-09-04"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000004AA",
+            "data": {
+              "Id": "006SAMPLE00000004AA",
+              "Name": "Acme Corp - Services - 23K",
+              "StageName": "Discovery",
+              "CloseDate": "2025-09-22"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000005AA",
+            "data": {
+              "Id": "006SAMPLE00000005AA",
+              "Name": "Acme Corp - Add-On Business - 30k",
+              "StageName": "Closed Won",
+              "CloseDate": "2025-09-11"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000006AA",
+            "data": {
+              "Id": "006SAMPLE00000006AA",
+              "Name": "Acme Corp - New Business - 18k",
+              "StageName": "Closed Won",
+              "CloseDate": "2025-09-04"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000007AA",
+            "data": {
+              "Id": "006SAMPLE00000007AA",
+              "Name": "Acme Corp - Add-On Business - 22k",
+              "StageName": "Closed Won",
+              "CloseDate": "2025-09-07"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000008AA",
+            "data": {
+              "Id": "006SAMPLE00000008AA",
+              "Name": "Acme Corp - New Business - 15k",
+              "StageName": "Closed Won",
+              "CloseDate": "2025-08-31"
+            }
+          },
+          {
+            "sObjectInfo": {
+              "apiName": "Opportunity",
+              "label": "Opportunity"
+            },
+            "id": "006SAMPLE00000009AA",
+            "data": {
+              "Id": "006SAMPLE00000009AA",
+              "Name": "Acme Corp - Services - 23K",
+              "StageName": "Proposal/Quote",
+              "CloseDate": "2025-10-23"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

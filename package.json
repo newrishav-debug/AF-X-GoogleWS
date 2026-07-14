@@ -1,0 +1,16 @@
+{
+  "name": "salesforce-agentforce-slides-integration",
+  "version": "1.0.0",
+  "description": "Google Apps Script add-on that embeds Salesforce Agentforce chat inside Google Slides. Deploy into your own Apps Script project with clasp instead of copy-pasting files.",
+  "private": true,
+  "scripts": {
+    "login": "clasp login",
+    "create": "clasp create-script --title \"Agentforce for Slides\" --type slides",
+    "push": "clasp push",
+    "pull": "clasp pull",
+    "open": "clasp open-script"
+  },
+  "devDependencies": {
+    "@google/clasp": "^3.3.0"
+  }
+}

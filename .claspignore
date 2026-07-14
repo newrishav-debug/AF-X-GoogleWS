@@ -1,0 +1,12 @@
+# Controls which files `clasp push` uploads to your Apps Script project.
+# Strategy: ignore everything, then re-include only the Apps Script sources.
+# This guarantees repo-only files never reach the Apps Script project:
+#   README.md, docs/, *.pdf, Data.txt, package.json, package-lock.json,
+#   node_modules/, .git, .clasp.json(.example), .claspignore, .gitignore
+
+**/**
+
+# Re-include the files the add-on actually needs:
+!appsscript.json
+!*.gs
+!*.html

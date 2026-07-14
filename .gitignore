@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# clasp (Google Apps Script CLI)
+# .clasp.json holds each customer's own scriptId, so it is per-install and
+# must not be committed. Customers copy .clasp.json.example (which IS tracked)
+# to .clasp.json, or generate it via `clasp create-script`.
+.clasp.json
+.clasprc.json
+
+# Local env / secrets (defense in depth — runtime secrets live in
+# PropertiesService, but never commit local override files)
+.env
+.env.*
+*.local
+
+# Logs
+*.log
+
+# Node (in case clasp / tooling is added later)
+node_modules/
+
+# Personal / local-only docs (kept on disk, not committed)
+Data Insight Agent.pdf

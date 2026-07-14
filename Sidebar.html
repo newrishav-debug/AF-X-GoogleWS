@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Google Sans', Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #f5f5f5;
+    }
+    
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      background-color: white;
+    }
+    
+    .message {
+      margin-bottom: 15px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      max-width: 85%;
+      word-wrap: break-word;
+      line-height: 1.4;
+    }
+    
+    .user-message {
+      background-color: #1a73e8;
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+    }
+    
+    .agent-message {
+      background-color: #f1f3f4;
+      color: #202124;
+      border-bottom-left-radius: 4px;
+    }
+    
+    .system-message {
+      background-color: #fff8e1;
+      border-left: 3px solid #ffc107;
+      font-style: italic;
+      max-width: 100%;
+      font-size: 13px;
+      color: #5d4037;
+    }
+    
+    .error-message {
+      background-color: #ffebee;
+      border-left: 3px solid #f44336;
+      color: #c62828;
+      max-width: 100%;
+      font-size: 13px;
+    }
+    
+    .timestamp {
+      font-size: 10px;
+      color: #999;
+      margin-top: 5px;
+    }
+    
+    .user-message .timestamp {
+      color: rgba(255,255,255,0.7);
+    }
+    
+    .input-container {
+      display: flex;
+      padding: 12px 15px;
+      background-color: white;
+      border-top: 1px solid #e0e0e0;
+      gap: 10px;
+    }
+    
+    #messageInput {
+      flex: 1;
+      padding: 12px 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 24px;
+      font-size: 14px;
+      resize: none;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    
+    #messageInput:focus {
+      border-color: #1a73e8;
+    }
+    
+    #messageInput:disabled {
+      background-color: #f5f5f5;
+    }
+    
+    #sendButton {
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+    }
+    
+    #sendButton:hover:not(:disabled) {
+      background-color: #1557b0;
+    }
+    
+    #sendButton:disabled {
+      background-color: #bdbdbd;
+      cursor: not-allowed;
+    }
+    
+    .typing-indicator {
+      display: none;
+      padding: 10px 15px;
+      color: #666;
+      font-style: italic;
+      font-size: 13px;
+    }
+    
+    .typing-indicator.show {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      background-color: #666;
+      border-radius: 50%;
+      animation: typing 1.4s infinite ease-in-out;
+    }
+    
+    .typing-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .typing-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-4px); }
+    }
+    
+    .not-connected {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+      flex: 1;
+      background-color: white;
+    }
+    
+    .not-connected.show {
+      display: flex;
+    }
+    
+    .not-connected-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    
+    .not-connected h3 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .not-connected p {
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    .message-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+    }
+    
+    .add-to-slide-btn {
+      background-color: #fbbc04;
+      color: #202124;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.2s;
+    }
+    
+    .add-to-slide-btn:hover {
+      background-color: #f9a825;
+    }
+    
+    .add-to-slide-btn:disabled {
+      background-color: #e0e0e0;
+      cursor: not-allowed;
+    }
+    
+    .add-to-slide-btn.added {
+      background-color: #34a853;
+      color: white;
+    }
+    
+    /* Table styles for QueryRecords */
+    .table-container {
+      margin-top: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border: 1px solid #e0e0e0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      max-width: 100%;
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    .table-container::-webkit-scrollbar {
+      height: 6px;
+    }
+    
+    .table-container::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    
+    .table-container::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+    
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: #a1a1a1;
+    }
+    
+    .records-table {
+      width: 100%;
+      min-width: max-content;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: white;
+    }
+    
+    .records-table th {
+      background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+      color: white;
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border: none;
+    }
+    
+    .records-table th:first-child {
+      border-top-left-radius: 0;
+    }
+    
+    .records-table th:last-child {
+      border-top-right-radius: 0;
+    }
+    
+    .records-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    
+    .records-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .records-table tbody tr:nth-child(even) {
+      background-color: #fafbfc;
+    }
+    
+    .records-table tbody tr:hover {
+      background-color: #e8f0fe;
+    }
+    
+    /* Email styling */
+    .records-table td a,
+    .records-table td[data-field="Email"] {
+      color: #1a73e8;
+      text-decoration: none;
+    }
+    
+    .stage-won {
+      color: #137333;
+      background-color: #e6f4ea;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    
+    .stage-lost {
+      color: #a50e0e;
+      background-color: #fce8e6;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    
+    .stage-open {
+      color: #b06000;
+      background-color: #fef7e0;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    /* Generic status badges (object-agnostic) */
+    .status-positive {
+      color: #137333;
+      background-color: #e6f4ea;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .status-negative {
+      color: #a50e0e;
+      background-color: #fce8e6;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .status-neutral {
+      color: #b06000;
+      background-color: #fef7e0;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    /* Card styles (single record / key-value) */
+    .record-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: #fafbfc;
+      border-radius: 8px;
+      border: 1px solid #e8eaed;
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: #1a73e8;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .card-fields {
+      margin: 0;
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid #eef0f2;
+    }
+
+    .card-row:last-child {
+      border-bottom: none;
+    }
+
+    .card-row dt {
+      font-size: 11px;
+      color: #5f6368;
+      font-weight: 500;
+      flex: 0 0 40%;
+    }
+
+    .card-row dd {
+      font-size: 12px;
+      color: #202124;
+      margin: 0;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .card-row dd a {
+      color: #1a73e8;
+      text-decoration: none;
+    }
+
+    /* Generic list + text blocks */
+    .record-list {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+
+    .record-list li {
+      font-size: 12px;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .block-title {
+      font-weight: 600;
+      color: #202124;
+      font-size: 12px;
+      margin: 10px 0 4px;
+    }
+
+    .text-block {
+      line-height: 1.5;
+    }
+
+    .text-block + .text-block,
+    .text-block + .table-container,
+    .table-container + .text-block,
+    .record-card + .record-card {
+      margin-top: 10px;
+    }
+
+    /* Summary styles for SummarizeRecord */
+    .summary-container {
+      margin-top: 12px;
+      padding: 12px;
+      background: #fafbfc;
+      border-radius: 8px;
+      border: 1px solid #e8eaed;
+    }
+    
+    .summary-section {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e8eaed;
+    }
+    
+    .summary-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    
+    .summary-section-title {
+      font-weight: 600;
+      color: #1a73e8;
+      font-size: 12px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .summary-section-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background: #1a73e8;
+      border-radius: 2px;
+      margin-right: 8px;
+    }
+    
+    .summary-section-content {
+      font-size: 12px;
+      color: #5f6368;
+      line-height: 1.5;
+      padding-left: 11px;
+    }
+    
+    .intro-text {
+      font-weight: 500;
+      color: #202124;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Not connected state -->
+  <div class="not-connected" id="notConnectedView">
+    <div class="not-connected-icon">⚙️</div>
+    <h3>Configuration Required</h3>
+    <p>Please configure Agentforce using<br><strong>Agentforce → Configure Agentforce</strong><br>from the menu.</p>
+  </div>
+  
+  <!-- Connecting state (shown initially) -->
+  <div class="not-connected show" id="connectingView">
+    <div class="not-connected-icon">🔄</div>
+    <h3>Connecting to Agentforce</h3>
+    <p>Please wait...</p>
+  </div>
+  
+  <!-- Chat view -->
+  <div class="chat-container hidden" id="chatContainer">
+    <div class="message system-message">
+      👋 Welcome! I'm your Agentforce assistant. How can I help you today?
+    </div>
+  </div>
+  
+  <div class="typing-indicator" id="typingIndicator">
+    <div class="typing-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    Agent is thinking...
+  </div>
+  
+  <div class="input-container" id="inputContainer">
+    <textarea id="messageInput" rows="1" placeholder="Type your message..."></textarea>
+    <button id="sendButton">➤</button>
+  </div>
+
+  <script>
+    let sessionId = null;
+    let isConnected = false;
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      const input = document.getElementById('messageInput');
+      const sendButton = document.getElementById('sendButton');
+      
+      // Send message on button click
+      sendButton.addEventListener('click', sendMessage);
+      
+      // Send message on Enter (Shift+Enter for new line)
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+      
+      // Auto-resize textarea
+      input.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+      });
+      
+      // Check configuration status
+      checkAuthStatus();
+    });
+    
+    function checkAuthStatus() {
+      google.script.run
+        .withSuccessHandler(function(status) {
+          isConnected = status.isAuthorized;
+          updateUI();
+        })
+        .withFailureHandler(function(error) {
+          isConnected = false;
+          updateUI();
+        })
+        .getAuthStatus();
+    }
+    
+    function updateUI() {
+      const connectingView = document.getElementById('connectingView');
+      const notConnectedView = document.getElementById('notConnectedView');
+      const chatContainer = document.getElementById('chatContainer');
+      const inputContainer = document.getElementById('inputContainer');
+      
+      // Hide connecting view once we know the status
+      connectingView.classList.remove('show');
+      
+      if (isConnected) {
+        notConnectedView.classList.remove('show');
+        chatContainer.classList.remove('hidden');
+        inputContainer.classList.remove('hidden');
+        setInputState(true);
+      } else {
+        notConnectedView.classList.add('show');
+        chatContainer.classList.add('hidden');
+        inputContainer.classList.add('hidden');
+      }
+    }
+    
+    function sendMessage() {
+      if (!isConnected) {
+        addMessage('error', 'Not configured. Please configure Agentforce first.');
+        return;
+      }
+      
+      const input = document.getElementById('messageInput');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      // Add user message to chat
+      addMessage('user', message);
+      
+      // Clear input
+      input.value = '';
+      input.style.height = 'auto';
+      
+      // Disable input while processing
+      setInputState(false);
+      showTypingIndicator(true);
+      
+      // Send to Agentforce
+      google.script.run
+        .withSuccessHandler(onAgentResponse)
+        .withFailureHandler(onError)
+        .sendMessageToAgent(message, sessionId);
+    }
+    
+    // Store the normalized render model for each message (keyed by message index)
+    let messageModels = {};
+    let messageIndex = 0;
+    
+    function onAgentResponse(result) {
+      showTypingIndicator(false);
+      setInputState(true);
+      
+      if (result.success) {
+        sessionId = result.sessionId;
+        // Store the block model for this message
+        const msgIdx = messageIndex++;
+        messageModels[msgIdx] = { intro: result.intro || '', blocks: result.blocks || [] };
+        addMessage('agent', result.response, msgIdx);
+      } else {
+        addMessage('error', result.error || 'An error occurred while communicating with the agent.');
+      }
+      
+      // Focus back on input
+      document.getElementById('messageInput').focus();
+    }
+    
+    function onError(error) {
+      showTypingIndicator(false);
+      setInputState(true);
+      
+      addMessage('error', 'Error: ' + error.message);
+      document.getElementById('messageInput').focus();
+    }
+    
+    function addMessage(type, text, msgIdx) {
+      const container = document.getElementById('chatContainer');
+      const messageDiv = document.createElement('div');
+      
+      let className = 'message ';
+      switch(type) {
+        case 'user':
+          className += 'user-message';
+          break;
+        case 'agent':
+          className += 'agent-message';
+          break;
+        case 'system':
+          className += 'system-message';
+          break;
+        case 'error':
+          className += 'error-message';
+          break;
+      }
+      
+      messageDiv.className = className;
+      
+      // Get the normalized render model for this message
+      const model = (type === 'agent' && msgIdx !== undefined) ? messageModels[msgIdx] : null;
+      
+      // Create content div
+      const textDiv = document.createElement('div');
+      textDiv.className = 'message-text';
+      
+      // Render from the block model when available; otherwise plain text
+      if (model && model.blocks && model.blocks.length > 0) {
+        textDiv.innerHTML = renderBlocks(model);
+      } else {
+        // Default: escape HTML and convert newlines
+        const escapedText = text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\n/g, '<br>');
+        textDiv.innerHTML = escapedText;
+      }
+      
+      messageDiv.appendChild(textDiv);
+      
+      // Add "Add to Slide" button for agent messages
+      if (type === 'agent') {
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'message-actions';
+        
+        const addToSlideBtn = document.createElement('button');
+        addToSlideBtn.className = 'add-to-slide-btn';
+        
+        // Label based on the dominant block type
+        addToSlideBtn.textContent = addToSlideLabel(model);
+        
+        addToSlideBtn.onclick = function() {
+          addToSlide(text, addToSlideBtn, model);
+        };
+        
+        actionsDiv.appendChild(addToSlideBtn);
+        messageDiv.appendChild(actionsDiv);
+      }
+      
+      // Add timestamp
+      const timestamp = document.createElement('div');
+      timestamp.className = 'timestamp';
+      timestamp.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      messageDiv.appendChild(timestamp);
+      
+      container.appendChild(messageDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+    
+    /**
+     * Chooses a button label based on the dominant block type in the model.
+     */
+    function addToSlideLabel(model) {
+      const blocks = (model && model.blocks) || [];
+      for (let i = 0; i < blocks.length; i++) {
+        if (blocks[i].type === 'table') return '+ Table';
+        if (blocks[i].type === 'card') return '+ Card';
+        if (blocks[i].type === 'sections') return '+ Summary';
+      }
+      return '+ Slide';
+    }
+    
+    function addToSlide(text, button, model) {
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Adding...';
+      
+      google.script.run
+        .withSuccessHandler(function(result) {
+          if (result.success) {
+            button.textContent = 'Added';
+            button.classList.add('added');
+          } else {
+            button.textContent = originalText;
+            button.disabled = false;
+            alert('Error: ' + result.error);
+          }
+        })
+        .withFailureHandler(function(error) {
+          button.textContent = originalText;
+          button.disabled = false;
+          alert('Error adding to slide: ' + error.message);
+        })
+        .addContentToSlide(text, model || null);
+    }
+    
+    function setInputState(enabled) {
+      const input = document.getElementById('messageInput');
+      const button = document.getElementById('sendButton');
+      
+      input.disabled = !enabled;
+      button.disabled = !enabled;
+    }
+    
+    function showTypingIndicator(show) {
+      const indicator = document.getElementById('typingIndicator');
+      indicator.className = show ? 'typing-indicator show' : 'typing-indicator';
+    }
+    
+    function startNewChat() {
+      // Clear session
+      sessionId = null;
+      
+      // Clear chat messages except the welcome message
+      const container = document.getElementById('chatContainer');
+      container.innerHTML = '<div class="message system-message">👋 Welcome! I\'m your Agentforce assistant. How can I help you today?</div>';
+      
+      // End session on server side
+      google.script.run.endChatSession();
+      
+      // Focus input
+      document.getElementById('messageInput').focus();
+    }
+    
+    /**
+     * Renders the normalized model ({ intro, blocks }) into HTML.
+     */
+    function renderBlocks(model) {
+      let html = '';
+      if (model.intro) {
+        html += '<div class="intro-text">' + escapeHtml(model.intro) + '</div>';
+      }
+      const blocks = model.blocks || [];
+      for (let i = 0; i < blocks.length; i++) {
+        html += renderBlock(blocks[i]);
+      }
+      return html;
+    }
+    
+    function renderBlock(block) {
+      switch (block.type) {
+        case 'table': return renderTableBlock(block);
+        case 'card': return renderCardBlock(block);
+        case 'sections': return renderSectionsBlock(block);
+        case 'list': return renderListBlock(block);
+        case 'text':
+        default: return renderTextBlock(block);
+      }
+    }
+    
+    /**
+     * Multi-record table with dynamic columns and status coloring.
+     */
+    function renderTableBlock(block) {
+      const columns = block.columns || [];
+      const rows = block.rows || [];
+      const sentiments = block.rowSentiments || [];
+      if (rows.length === 0) return '';
+      
+      let html = '';
+      if (block.objectType && block.objectType !== 'Records') {
+        html += '<div class="block-title">' + escapeHtml(block.objectType) + '</div>';
+      }
+      html += '<div class="table-container"><table class="records-table"><thead><tr>';
+      for (let c = 0; c < columns.length; c++) {
+        html += '<th>' + escapeHtml(columns[c].label) + '</th>';
+      }
+      html += '</tr></thead><tbody>';
+      for (let r = 0; r < rows.length; r++) {
+        html += '<tr>';
+        for (let c = 0; c < columns.length; c++) {
+          const key = columns[c].key;
+          const value = rows[r][key] || '';
+          const sentiment = sentiments[r] ? sentiments[r][key] : '';
+          const cell = sentiment
+            ? '<span class="' + sentimentClass(sentiment) + '">' + escapeHtml(value) + '</span>'
+            : escapeHtml(value);
+          html += '<td>' + cell + '</td>';
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table></div>';
+      return html;
+    }
+    
+    /**
+     * Single record / key-value card.
+     */
+    function renderCardBlock(block) {
+      const fields = block.fields || [];
+      if (fields.length === 0) return '';
+      
+      let html = '<div class="record-card">';
+      if (block.title && block.title !== 'Records') {
+        html += '<div class="card-title">' + escapeHtml(block.title) + '</div>';
+      }
+      html += '<dl class="card-fields">';
+      for (let i = 0; i < fields.length; i++) {
+        html += '<div class="card-row"><dt>' + escapeHtml(fields[i].label) + '</dt>';
+        html += '<dd>' + renderFieldValue(fields[i]) + '</dd></div>';
+      }
+      html += '</dl></div>';
+      return html;
+    }
+    
+    /**
+     * Renders a single field value with kind-aware formatting (links, badges).
+     */
+    function renderFieldValue(field) {
+      const value = field.value || '';
+      if (!value) return '';
+      if (field.kind === 'email') {
+        return '<a href="mailto:' + escapeHtml(value) + '">' + escapeHtml(value) + '</a>';
+      }
+      if (field.kind === 'url') {
+        return '<a href="' + escapeHtml(value) + '" target="_blank" rel="noopener">' + escapeHtml(value) + '</a>';
+      }
+      if (field.kind === 'status' && field.sentiment) {
+        return '<span class="' + sentimentClass(field.sentiment) + '">' + escapeHtml(value) + '</span>';
+      }
+      return escapeHtml(value);
+    }
+    
+    /**
+     * Sectioned summary block.
+     */
+    function renderSectionsBlock(block) {
+      const sections = block.sections || [];
+      if (sections.length === 0) return '';
+      
+      let html = '<div class="summary-container">';
+      for (let i = 0; i < sections.length; i++) {
+        html += '<div class="summary-section">';
+        if (sections[i].title) {
+          html += '<div class="summary-section-title">' + escapeHtml(sections[i].title) + '</div>';
+        }
+        if (sections[i].content) {
+          html += '<div class="summary-section-content">' + escapeHtml(sections[i].content).replace(/\n/g, '<br>') + '</div>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+    
+    /**
+     * Bullet list block.
+     */
+    function renderListBlock(block) {
+      const items = block.items || [];
+      if (items.length === 0) return '';
+      
+      let html = '';
+      if (block.title) html += '<div class="block-title">' + escapeHtml(block.title) + '</div>';
+      html += '<ul class="record-list">';
+      for (let i = 0; i < items.length; i++) {
+        html += '<li>' + escapeHtml(items[i]) + '</li>';
+      }
+      html += '</ul>';
+      return html;
+    }
+    
+    /**
+     * Plain text block.
+     */
+    function renderTextBlock(block) {
+      const text = block.text || '';
+      if (!text) return '';
+      return '<div class="text-block">' + escapeHtml(text).replace(/\n/g, '<br>') + '</div>';
+    }
+    
+    /**
+     * Maps a sentiment to a CSS badge class.
+     */
+    function sentimentClass(sentiment) {
+      if (sentiment === 'positive') return 'status-positive';
+      if (sentiment === 'negative') return 'status-negative';
+      if (sentiment === 'neutral') return 'status-neutral';
+      return '';
+    }
+    
+    /**
+     * Escape HTML special characters
+     */
+    function escapeHtml(text) {
+      if (!text && text !== 0) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
